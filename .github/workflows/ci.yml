@@ -1,0 +1,30 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: registry.lab.la:5443/team/webapp
+
+jobs:
+  test:
+    runs-on: [self-hosted, lab]
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/ci-test.sh
+
+  build:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, lab]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, scan and push
+        env:
+          REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: ./scripts/ci-build.sh "$IMAGE" "${GITHUB_SHA::8}"
