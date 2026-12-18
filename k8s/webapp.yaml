@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: webapp, namespace: cicd }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector: { matchLabels: { app: webapp } }
+  template:
+    metadata: { labels: { app: webapp } }
+    spec:
+      containers:
+      - name: webapp
+        image: registry.lab.la:5443/team/webapp:INITIAL_TAG
+        ports: [{ containerPort: 8000 }]
+        resources:
+          requests: { cpu: 50m, memory: 32Mi }
+          limits: { cpu: 200m, memory: 96Mi }
+        readinessProbe: { httpGet: { path: /healthz, port: 8000 }, periodSeconds: 3 }
+        livenessProbe: { httpGet: { path: /healthz, port: 8000 }, initialDelaySeconds: 5 }
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+---
+apiVersion: v1
+kind: Service
+metadata: { name: webapp, namespace: cicd }
+spec:
+  selector: { app: webapp }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: webapp, namespace: cicd }
+spec:
+  rules:
+  - host: app.lab.la
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend: { service: { name: webapp, port: { number: 80 } } }
