@@ -1,0 +1,13 @@
+# Deployed by scripts/deploy-portainer.sh - do not edit the stack in the web UI.
+services:
+  webapp:
+    image: registry.lab.la:5443/team/webapp:${TAG:?TAG is required}
+    ports:
+      - "192.168.189.125:8090:8000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 96M }

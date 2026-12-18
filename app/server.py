@@ -8,7 +8,7 @@ VERSION = os.environ.get("APP_VERSION", "dev")
 def render():
     return (
         "<!doctype html><html><head><title>webapp</title></head>"
-        f"<body><h1>webapp</h1><p>version: {VERSION} (v2)</p></body></html>"
+        f"<body><h1>webapp</h1><p>version: {VERSION} (v3)</p></body></html>"
     )
 
 

@@ -28,3 +28,18 @@ jobs:
           REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
           REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
         run: ./scripts/ci-build.sh "$IMAGE" "${GITHUB_SHA::8}"
+
+  deploy-portainer:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, lab]
+    concurrency:
+      group: portainer
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Portainer with automatic rollback
+        env:
+          PORTAINER_URL: https://portainer.lab.la:9443
+          PORTAINER_TOKEN: ${{ secrets.PORTAINER_TOKEN }}
+        run: ./scripts/deploy-portainer.sh "${GITHUB_SHA::8}"
